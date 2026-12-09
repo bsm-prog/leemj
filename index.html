@@ -653,8 +653,10 @@ function renderDashboard(){
   const count=(arr,catFilter)=>{let d=0,t=0;arr.forEach(i=>{if(typeof catFilter==='function'?catFilter(i):true){t++;if(i.status===2)d++}});return{d,t}};
   const bills=count(data.activities,i=>i.cat==='bill');
   const audits=count(data.activities,i=>i.cat==='audit');
-  const speeches=count(data.activities,i=>i.cat==='speech');
-  const researchItems=count(data.activities,i=>i.cat==='research');
+  const speeches=count(data.activities,i=>i.cat==='speech'||i.cat==='proposal');
+  const queries=count(data.activities,i=>i.cat==='query');
+  /* 2년 목표 고정: 조례3, 5분발언(건의안포함)3, 대집행부질의1, 행감2 */
+  const GOAL={bill:3,speech:3,query:1,audit:2};
   const keyPledges=(()=>{let d=0,t=0;data.pledges.forEach(p=>(p.tasks||[]).forEach(tk=>{t++;if(tk.status===2)d++}));return{d,t}})();
   const actStats=(()=>{let d=0,t=0;data.activities.forEach(a=>{(a.tasks||[]).forEach(tk=>{t++;if(tk.status===2)d++});(a.preps||[]).forEach(tk=>{t++;if(tk.status===2)d++})});return{d,t}})();
   const pct=actStats.t?Math.round(actStats.d/actStats.t*100):0;
@@ -687,10 +689,10 @@ function renderDashboard(){
   p.innerHTML=mediaHtml+`
     <div class="next-alert"><div class="text">다음 예정: ${nextText}</div></div>
     <div class="metric-row">
-      <div class="metric"><div class="metric-label">조례 제·개정</div><div class="metric-val">${bills.d} <span>/ ${bills.t}</span></div></div>
-      <div class="metric"><div class="metric-label">행정사무감사</div><div class="metric-val">${audits.d} <span>/ ${audits.t}</span></div></div>
-      <div class="metric"><div class="metric-label">발언·질의</div><div class="metric-val">${speeches.d} <span>/ ${speeches.t}</span></div></div>
-      <div class="metric"><div class="metric-label">자료분석조사</div><div class="metric-val">${researchItems.d} <span>/ ${researchItems.t}</span></div></div>
+      <div class="metric"><div class="metric-label">조례 제·개정</div><div class="metric-val">${bills.d} <span>/ ${GOAL.bill}</span></div></div>
+      <div class="metric"><div class="metric-label">5분발언</div><div class="metric-val">${speeches.d} <span>/ ${GOAL.speech}</span></div></div>
+      <div class="metric"><div class="metric-label">대집행부질의</div><div class="metric-val">${queries.d} <span>/ ${GOAL.query}</span></div></div>
+      <div class="metric"><div class="metric-label">행정사무감사</div><div class="metric-val">${audits.d} <span>/ ${GOAL.audit}</span></div></div>
     </div>
     <div class="card"><div class="card-title">전체 의정활동 진행률</div><div class="card-body"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div><div class="prog-text">전체 ${actStats.t}개 항목 중 ${actStats.d}개 완료 (${pct}%)</div></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
