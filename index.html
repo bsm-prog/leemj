@@ -205,40 +205,23 @@ body.edit-mode .small-del{display:inline-block}
 
 <div class="tabs">
   <div class="tab active" onclick="showTab(0)">📊 대시보드</div>
-  <div class="tab" onclick="showTab(1)">📰 보도자료</div>
-  <div class="tab" onclick="showTab(2)">🏛️ 의정활동</div>
-  <div class="tab" onclick="showTab(3)">🔎 행정사무감사</div>
-  <div class="tab" onclick="showTab(4)">🔍 조사·분석</div>
-  <div class="tab" onclick="showTab(5)">📝 일정기록</div>
-  <div class="tab" onclick="showTab(6)">✅ 공약이행</div>
-  <div class="tab" onclick="showTab(7)">👤 프로필</div>
+  <div class="tab" onclick="showTab(1)">🏛️ 의정활동</div>
+  <div class="tab" onclick="showTab(2)">📝 일정기록</div>
+  <div class="tab" onclick="showTab(3)">✅ 공약이행</div>
+  <div class="tab" onclick="showTab(4)">👤 프로필</div>
 </div>
 
 <div class="content">
   <div class="panel active" id="panel-0"></div>
-  <div class="panel" id="panel-6"></div>
   <div class="panel" id="panel-1"></div>
-  <div class="panel" id="panel-gamsa">
-    <div style="max-width:900px;margin:0 auto;padding:20px">
-      <h2 style="margin-bottom:20px;color:var(--primary,#2c3e50)">🔎 행정사무감사</h2>
-      <div style="margin-bottom:24px">
-        <h3 style="color:var(--accent,#3498db);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--accent,#3498db)">2026년</h3>
-        <a href="https://bsm-prog.github.io/2026gamsa/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:var(--accent,#3498db);color:white;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;transition:opacity .2s" onmouseover="this.style.opacity=0.85" onmouseout="this.style.opacity=1">📋 2026년 행정사무감사 보기 ↗</a>
-      </div>
-      <div>
-        <h3 style="color:#95a5a6;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #eee">2027년</h3>
-        <p style="color:#95a5a6;font-style:italic">예정</p>
-      </div>
-    </div>
-  </div>
-  <div class="panel" id="panel-2"></div>
+
   <div class="panel" id="panel-journal-l"></div>
   <div class="panel" id="panel-3"></div>
   <div class="panel" id="panel-5"></div>
 </div>
 
 <script>
-const STORAGE='lee_v6';
+const STORAGE='lee_v7';
 const GIST_ID='e6235fb6dc87970ea962a36aae81e768';
 const JOURNAL_PANEL='panel-journal-l';
 const GIST_FILE='lee_data.json';
@@ -277,8 +260,8 @@ async function pullFromGist(){const token=getToken();if(!token){setSyncStatus('o
   }catch(e){setSyncStatus('error','연결 오류')}}
 const statusCycle=['예정','진행중','완료'];
 const statusClass=['badge-plan','badge-prog','badge-done'];
-const catLabels={bill:'조례',amend:'조례 개정',audit:'행정사무감사',speech:'발언·질의',query:'대집행부질의',budget:'예산·결산',research:'정보수집·제도개선',etc:'기타'};
-const CAT_OPTIONS=['bill','amend','speech','query','audit','budget','research','etc'];
+const catLabels={bill:'조례 제·개정',speech:'5분발언',query:'대집행부질의',proposal:'건의안',audit:'행정사무감사',budget:'예산·결산',research:'자료분석조사',etc:'기타'};
+const CAT_OPTIONS=['bill','speech','query','proposal','audit','budget','research','etc'];
 let editMode=false;
 let pledgeView='field';
 
@@ -343,7 +326,7 @@ activities:[
     {text:'문체위 소관 2027년도 예산안 심의',status:2},
     {text:'계수조정 의견 제출',status:2}
   ],preps:[]},
-  {id:'a7',year:1,cat:'bill',title:'시·도 미술관 후원회 설립 근거 마련 조례',date:'추진 중',status:1,tasks:[
+  {id:'a7',year:2,cat:'bill',title:'시·도 미술관 후원회 설립 근거 마련 조례',date:'2027.1월',status:1,tasks:[
     {text:'타 지자체 및 국립현대미술관 후원회 운영 조례 입법례 조사',status:2},
     {text:'문화예술진흥법 등 상위법 저촉 여부 입법 검토',status:2},
     {text:'도 문화체육관광국·도립미술관 실무진 간담회',status:1},
@@ -353,7 +336,7 @@ activities:[
     {text:'후원회 이사회 구성·기부금 활용 범위 조문 설계',status:1},
     {text:'중부일보 기고문 작성 — 미술관 후원회 필요성 (2026.10)',status:2}
   ]},
-  {id:'a8',year:1,cat:'research',title:'장애인체육회 포상금 원천징수 과세 정상화',date:'2026.8~계속',status:1,tasks:[
+  {id:'a8',year:2,cat:'research',title:'장애인체육회 포상금 원천징수 과세 정상화',date:'2026.8~계속',status:1,tasks:[
     {text:'소득세법 시행령 §87 필요경비 80% 적용 법리 검토',status:2},
     {text:'국세청 서면질의 추진 촉구 (경기도장애인체육회)',status:1},
     {text:'과다 원천징수(22%) 선수별 피해 실태 파악',status:2},
@@ -607,8 +590,9 @@ function makeEditable(text,onSave){const el=document.createElement('span');el.te
 function deleteItem(arr,idx){if(confirm('이 항목을 삭제하시겠습니까?')){arr.splice(idx,1);saveData();renderAll()}}
 
 /* ===== ADD ===== */
-function addActivity(year){data.activities.push({id:genId(),year,cat:'bill',title:'새 항목',date:'시기 입력',status:0,tasks:[],preps:[]});saveData();renderAll();showTab(2)}
-function addPledge(){data.pledges.push({id:genId(),title:'새 공약',status:0,link:'연계 사업 입력',tasks:[{text:'할 일 입력',status:0}]});saveData();renderAll();showTab(6)}
+function addActivity(year){data.activities.push({id:genId(),year,cat:'bill',title:'새 항목',date:'시기 입력',status:0,tasks:[],preps:[]});saveData();renderAll();showTab(1)}
+function moveActYear(gIdx,newYear){data.activities[gIdx].year=newYear;saveData();renderActivities()}
+function addPledge(){data.pledges.push({id:genId(),title:'새 공약',status:0,link:'연계 사업 입력',tasks:[{text:'할 일 입력',status:0}]});saveData();renderAll();showTab(3)}
 function cyclePledgeTask(pi,ti){data.pledges[pi].tasks[ti].status=(data.pledges[pi].tasks[ti].status+1)%3;saveData();renderAll()}
 function addPledgeTask(pi){data.pledges[pi].tasks.push({text:'새 할일',status:0});saveData();renderPledges()}
 function deletePledgeTask(pi,ti){if(confirm('이 할일을 삭제하시겠습니까?')){data.pledges[pi].tasks.splice(ti,1);saveData();renderPledges()}}
@@ -634,7 +618,7 @@ function addResearchLink(ri){
   saveData();renderResearch();
 }
 function deleteResearchLink(ri,li){if(confirm('이 링크를 삭제하시겠습니까?')){data.research[ri].links.splice(li,1);saveData();renderResearch()}}
-function addResearchItem(){data.research.push({id:genId(),title:'새 조사 안건',cat:'audit',status:0,tasks:[],links:[]});saveData();renderResearch();showTab(4)}
+function addResearchItem(){data.research.push({id:genId(),title:'새 조사 안건',cat:'audit',status:0,tasks:[],links:[]});saveData();renderResearch();showTab(1)}
 
 /* ===== RENDER HELPERS ===== */
 function bulletHTML(text){if(!text)return '';const items=text.split('|').filter(Boolean);return '<ul class="bl">'+items.map(i=>'<li>'+escHtml(i)+'</li>').join('')+'</ul>'}
@@ -675,29 +659,43 @@ function renderDashboard(){
   const es=elecStats();
   const epct=es.tt?Math.round(es.td/es.tt*100):0;
 
-  const researchStats=(()=>{let d=0,t=0;data.research.forEach(r=>r.tasks.forEach(tk=>{t++;if(tk.status===2)d++}));return{d,t}})();
-  const rpct=researchStats.t?Math.round(researchStats.d/researchStats.t*100):0;
 
-  const sorted=sortByDate(data.activities.filter(a=>a.status<2));
-  const upcoming=sorted.slice(0,1);
+  /* Date-based filter: future + last 1 month only */
+  const now=new Date();
+  const oneMonthAgo=new Date(now);oneMonthAgo.setMonth(oneMonthAgo.getMonth()-1);
+  const filtered=data.activities.filter(a=>{
+    const d=parseDateOrder(a.date);
+    if(d===99999999)return a.status<2;
+    const dStr=String(d);
+    const yr=parseInt(dStr.substring(0,4));
+    const mo=parseInt(dStr.substring(4,6));
+    const dy=parseInt(dStr.substring(6,8))||1;
+    const aDate=new Date(yr,mo-1,dy);
+    return aDate>=oneMonthAgo;
+  });
+  const sorted=sortByDate(filtered);
+  const upcoming=sorted.filter(a=>a.status<2).slice(0,1);
   const nextText=upcoming.length?'<strong>'+escHtml(upcoming[0].date)+'</strong> -- '+escHtml(upcoming[0].title):'모든 활동 완료!';
 
-  p.innerHTML=`
+  /* 보도자료 (Media) section at top */
+  let mediaHtml='<div class="card" style="margin-bottom:16px;padding:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div class="card-title" style="margin:0">📰 보도자료</div><button class="media-search-btn" style="width:auto;padding:8px 16px;font-size:13px" onclick="searchMedia()">🔍 보도현황 검색</button></div><div class="media-quick-links"><a class="media-qlink" href="https://www.ggc.go.kr/site/lwmkr/blog/12109/12" target="_blank">🏛️ 의회 보도자료</a><a class="media-qlink" href="https://search.naver.com/search.naver?where=news&query=%EC%9D%B4%EB%AF%B8%EC%A0%95+%EA%B2%BD%EA%B8%B0%EB%8F%84%EC%9D%98%EC%9B%90&sort=1" target="_blank">네이버 뉴스</a><a class="media-qlink" href="https://www.google.com/search?q=%EC%9D%B4%EB%AF%B8%EC%A0%95+%EA%B2%BD%EA%B8%B0%EB%8F%84%EC%9D%98%EC%9B%90&tbm=nws&tbs=sbd:1" target="_blank">구글 뉴스</a><a class="media-qlink" href="https://search.daum.net/search?w=news&q=%EC%9D%B4%EB%AF%B8%EC%A0%95+%EA%B2%BD%EA%B8%B0%EB%8F%84%EC%9D%98%EC%9B%90&sort=recency" target="_blank">다음 뉴스</a><a class="media-qlink" href="https://www.youtube.com/results?search_query=%EC%9D%B4%EB%AF%B8%EC%A0%95+%EA%B2%BD%EA%B8%B0%EB%8F%84%EC%9D%98%EC%9B%90&sp=CAI%253D" target="_blank">🎬 유튜브</a><a class="media-qlink" href="https://www.facebook.com/share/1ERwGhq2aG/" target="_blank">💬 페이스북</a></div><div id="mediaResults" style="margin-top:8px"></div></div>';
+
+  p.innerHTML=mediaHtml+`
     <div class="next-alert"><div class="text">다음 예정: ${nextText}</div></div>
     <div class="metric-row">
-      <div class="metric"><div class="metric-label">조례</div><div class="metric-val">${bills.d} <span>/ ${bills.t}</span></div></div>
+      <div class="metric"><div class="metric-label">조례 제·개정</div><div class="metric-val">${bills.d} <span>/ ${bills.t}</span></div></div>
       <div class="metric"><div class="metric-label">행정사무감사</div><div class="metric-val">${audits.d} <span>/ ${audits.t}</span></div></div>
       <div class="metric"><div class="metric-label">발언·질의</div><div class="metric-val">${speeches.d} <span>/ ${speeches.t}</span></div></div>
-      <div class="metric"><div class="metric-label">정보수집</div><div class="metric-val">${researchItems.d} <span>/ ${researchItems.t}</span></div></div>
+      <div class="metric"><div class="metric-label">자료분석조사</div><div class="metric-val">${researchItems.d} <span>/ ${researchItems.t}</span></div></div>
     </div>
     <div class="card"><div class="card-title">전체 의정활동 진행률</div><div class="card-body"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div><div class="prog-text">전체 ${actStats.t}개 항목 중 ${actStats.d}개 완료 (${pct}%)</div></div></div>
-    <div class="card"><div class="card-title">조사·분석 진행률</div><div class="card-body"><div class="prog-bar"><div class="prog-fill" style="width:${rpct}%;background:var(--amber)"></div></div><div class="prog-text">${researchStats.t}개 조사항목 중 ${researchStats.d}개 완료 (${rpct}%)</div></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="card"><div class="card-title">일반공약 이행률</div><div class="card-body"><div class="prog-bar"><div class="prog-fill" style="width:${epct}%;background:var(--acc)"></div></div><div class="prog-text">${es.tt}개 선거공약 중 ${es.td}개 완료 (${epct}%)</div></div></div>
       <div class="card"><div class="card-title">핵심공약 이행률</div><div class="card-body"><div class="prog-bar"><div class="prog-fill" style="width:${kpct}%;background:var(--green)"></div></div><div class="prog-text">${keyPledges.t}개 핵심공약 중 ${keyPledges.d}개 완료 (${kpct}%)</div></div></div>
     </div>
     <div class="section-title">주요 예정 활동</div>
-    ${sorted.slice(0,8).map(a=>`<div class="card" style="padding:12px 20px"><div style="display:flex;align-items:center;justify-content:space-between"><div><span style="font-size:12px;color:var(--sec);font-weight:600">${escHtml(a.date)}</span> <span style="font-size:13px;color:#444;margin-left:8px">${escHtml(a.title)}</span></div><span class="badge ${statusClass[a.status]}" style="cursor:default;font-size:10px">${statusCycle[a.status]}</span></div></div>`).join('')}
+    ${sorted.slice(0,5).map((a,i)=>{const gIdx=data.activities.indexOf(a);return `<div class="card" style="padding:12px 20px"><div style="display:flex;align-items:center;justify-content:space-between"><div><span style="font-size:12px;color:var(--sec);font-weight:600">${escHtml(a.date)}</span> <span style="font-size:13px;color:#444;margin-left:8px">${escHtml(a.title)}</span></div><span class="badge ${statusClass[a.status]}" onclick="cycleStatus(data.activities,${gIdx})" style="font-size:10px">${statusCycle[a.status]}</span></div></div>`}).join('')}
+    ${sorted.length>5?`<div id="dashMoreWrap" style="display:none">${sorted.slice(5).map((a,i)=>{const gIdx=data.activities.indexOf(a);return `<div class="card" style="padding:12px 20px"><div style="display:flex;align-items:center;justify-content:space-between"><div><span style="font-size:12px;color:var(--sec);font-weight:600">${escHtml(a.date)}</span> <span style="font-size:13px;color:#444;margin-left:8px">${escHtml(a.title)}</span></div><span class="badge ${statusClass[a.status]}" onclick="cycleStatus(data.activities,${gIdx})" style="font-size:10px">${statusCycle[a.status]}</span></div></div>`}).join('')}</div><button onclick="var w=document.getElementById('dashMoreWrap');if(w.style.display==='none'){w.style.display='block';this.textContent='▲ 접기'}else{w.style.display='none';this.textContent='▼ 더보기 ('+(${sorted.length}-5)+'건)'}" style="width:100%;padding:8px;background:var(--lbg2);border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-size:13px;color:var(--sec);margin-top:4px">▼ 더보기 (${sorted.length-5}건)</button>`:''}
   `;
 }
 
@@ -715,9 +713,11 @@ function renderActivities(){
   let html='';
   if(!data.catCustom) data.catCustom={};
   const getCatLabel=c=>data.catCustom[c]||catLabels[c]||c;
+  /* 행정사무감사 사이트 링크 */
+  html+='<div style="margin-bottom:20px;padding:16px;background:var(--lbg2);border:1px solid var(--bd);border-radius:10px"><div style="font-weight:600;color:var(--pri);margin-bottom:10px">🔎 행정사무감사</div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="https://bsm-prog.github.io/2026gamsa/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:var(--sec);color:var(--wh);border-radius:8px;text-decoration:none;font-weight:600;font-size:13px">📋 2026년 행감 ↗</a><span style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:#eee;color:#999;border-radius:8px;font-size:13px;font-style:italic">2027년 — 예정</span></div></div>';
   [2,1].forEach(yr=>{
-    const yrRange=yr===1?'2026.7 ~ 2027.6':'2027.7 ~ 2028.6';
-    html+=`<div class="section-title">${yr}차년도 (${yrRange})</div>`;
+    const yrLabel=yr===1?'2026년 7월~12월':'2027년 1월~12월';
+    html+=`<div class="section-title">${yrLabel}</div>`;
     const items=data.activities.filter(a=>a.year===yr);
     const cats=[...new Set(items.map(a=>a.cat))];
     cats.forEach(cat=>{
@@ -742,6 +742,9 @@ function renderActivities(){
         const gIdx=data.activities.indexOf(a);
         const catSelectHtml=editMode?`<select onchange="changeActCat(${gIdx},this.value)" style="font-size:11px;padding:2px;border:1px solid var(--border);border-radius:4px;background:var(--card);color:var(--text);margin-left:6px">
           ${CAT_OPTIONS.map(c=>`<option value="${c}" ${c===a.cat?'selected':''}>${catLabels[c]}</option>`).join('')}
+        </select><select onchange="moveActYear(${gIdx},Number(this.value))" style="font-size:11px;padding:2px;border:1px solid var(--border);border-radius:4px;background:var(--card);color:var(--text);margin-left:4px">
+          <option value="1" ${a.year===1?'selected':''}>2026년 7월~12월</option>
+          <option value="2" ${a.year===2?'selected':''}>2027년 1월~12월</option>
         </select>`:'';
         const tasksHtml=(a.tasks||[]).map((t,ti)=>{
           const st=t.status;const stIcon=st===2?'V':st===1?'*':'';
@@ -772,14 +775,14 @@ function renderActivities(){
       }
       html+='</div>';
     });
-    html+=`<button class="add-btn" onclick="addActivity(${yr})">+ ${yr}차년도 항목 추가</button>`;
+    html+=`<button class="add-btn" onclick="addActivity(${yr})">+ ${yr===1?'2026년':'2027년'} 항목 추가</button>`;
   });
   p.innerHTML=html;
 }
 
 /* ===== RENDER: RESEARCH ===== */
 function renderResearch(){
-  const p=document.getElementById('panel-2');
+  const p=document.getElementById('panel-1');
   let html='<div class="section-title">조사·분석 현황</div>';
 
   const totalTasks=data.research.reduce((s,r)=>s+r.tasks.length,0);
@@ -833,7 +836,7 @@ function renderResearch(){
   });
 
   html+=`<button class="add-btn" onclick="addResearchItem()">+ 조사 안건 추가</button>`;
-  p.innerHTML=html;
+  p.innerHTML+=html;
 }
 
 /* ===== RENDER: PLEDGES ===== */
@@ -932,25 +935,17 @@ function renderProfile(){
   document.getElementById('panel-5').innerHTML=`
     <div class="section-title">의원 프로필</div>
     <table class="prof-tbl">
-      <tr><th>성명</th><td>이미정 (李美貞, LEE MI JEONG)</td></tr>
+      <tr><th>성명</th><td>이미정 (李美靜, LEE MI JEONG)</td></tr>
       <tr><th>생년월일</th><td>1981. 7. 26. (45세)</td></tr>
       <tr><th>소속정당</th><td>더불어민주당</td></tr>
       <tr><th>선거구</th><td>비례대표</td></tr>
       <tr><th>당선횟수</th><td>초선</td></tr>
       <tr><th>상임위원회</th><td>문화체육관광위원회</td></tr>
-      <tr><th>대표성</th><td>경영학 박사, 수원대학교 주임교수</td></tr>
     </table>
     <div class="sub-title">학력</div>
     <ul class="bl"><li>수원대학교 경영학 학사·석사·박사</li></ul>
     <div class="sub-title">주요 경력</div>
-    <ul class="bl"><li>(현) 수원대학교 창업지원단 주임교수</li><li>(현) 중소벤처기업부 비즈니스지원단 전문위원</li><li>(전) 경기도경제과학진흥원 경영혁신 컨설턴트</li><li>(전) 중소기업 경영컨설팅 다수</li></ul>
-    <div class="section-title">문체국 주요사업 연계 분석</div>
-    <div class="card"><div class="card-title">1. 경기도민 평생학습 (평생교육과, 55.8억)</div><div class="card-body"><strong>현황:</strong> 평생교육진흥원 운영, 온라인 학습 인프라<br><strong>연계점:</strong> 중장년 AI·디지털 직업전환 교육, 온라인 평생학습 확대</div></div>
-    <div class="card"><div class="card-title">2. 문화일자리 사업 (문화예술과, 23.3억)</div><div class="card-body"><strong>현황:</strong> 문화예술 분야 일자리 창출<br><strong>연계점:</strong> 중장년·경력단절여성 문화일자리 참여 확대</div></div>
-    <div class="card"><div class="card-title">3. 아카데미 운영 (문화예술과, 5.5억)</div><div class="card-body"><strong>현황:</strong> 시민 대상 문화예술 교육<br><strong>연계점:</strong> 중장년 맞춤형 문화예술 아카데미 과정 개발</div></div>
-    <div class="card"><div class="card-title">4. 통합문화이용권 (문화예술과, 778억)</div><div class="card-body"><strong>현황:</strong> 문화누리카드 513,404명<br><strong>연계점:</strong> 중장년 문화 접근성 강화, 디지털 이용 교육</div></div>
-    <div class="card"><div class="card-title">5. 콘텐츠 인력양성 (콘텐츠산업과)</div><div class="card-body"><strong>현황:</strong> 콘텐츠진흥원 인력양성 프로그램<br><strong>연계점:</strong> 중장년 콘텐츠 크리에이터 교육, AI 활용 콘텐츠 제작</div></div>
-    <div class="card"><div class="card-title">6. 문화영향평가 (문화정책과)</div><div class="card-body"><strong>현황:</strong> 주요 사업 문화영향평가 실시<br><strong>연계점:</strong> 데이터 기반 문화정책 수립, 정책 환류 체계 구축</div></div>
+    <ul class="bl"><li>(현) 수원대학교 고용서비스대학원 특임교수</li><li>(전) 경기도경제과학진흥원 경영혁신 컨설턴트</li><li>(전) 중소기업 경영컨설팅 다수</li></ul>
   `;
 }
 
@@ -1049,7 +1044,7 @@ function addJournal(){
 function deleteJournal(idx){if(confirm('이 기록을 삭제하시겠습니까?')){data.journal.splice(idx,1);saveData();renderJournal()}}
 function toggleJ(uid){var b=document.getElementById(uid),a=document.getElementById(uid+'_a');if(!b)return;if(b.style.display==='none'){b.style.display='block';if(a)a.textContent='▼'}else{b.style.display='none';if(a)a.textContent='▶'}}
 
-function renderAll(){renderDashboard();renderActivities();renderResearch();renderPledges();renderJournal();renderProfile();renderMedia()}
+function renderAll(){renderDashboard();renderActivities();renderResearch();renderPledges();renderJournal();renderProfile()}
 loadData();renderAll();pullFromGist();
 </script>
 </body>
