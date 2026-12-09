@@ -244,7 +244,7 @@ async function pullFromGist(){const token=getToken();if(!token){setSyncStatus('o
     const g=await r.json();const f=g.files[GIST_FILE];
     if(!f||f.content==='{"_ts":0}'){setSyncStatus('synced','동기화됨');if(data)debouncedPush();return}
     const remote=JSON.parse(f.content);const localTs=data._ts||0;const remoteTs=remote._ts||0;
-    if(remoteTs>localTs){delete remote._ts;data=remote;if(data.activities)data.activities.forEach(a=>{if(a.cat==='amend')a.cat='bill'});if(data.activities){var _a7=data.activities.find(a=>a.id==='a7');if(_a7&&_a7.year===1)_a7.year=2;}
+    if(remoteTs>localTs){delete remote._ts;data=remote;if(data.activities)data.activities.forEach(a=>{if(a.cat==='amend')a.cat='bill'});if(data.activities){var _a7=data.activities.find(a=>a.id==='a7');if(_a7&&_a7.year===1)_a7.year=2;}if(data.activities){var _catMap={a4:'etc',a9:'etc',a10:'meeting',a12:'forum',a23:'proposal'};data.activities.forEach(function(a){if(a.cat==='query'&&_catMap[a.id])a.cat=_catMap[a.id]});}
       if(!data.elecField) data.elecField=Array(16).fill(0);
       if(!data.elecTarget) data.elecTarget=Array(12).fill(0);
       /* merge new DEFAULT entries + sync titles after Gist pull */
@@ -525,6 +525,8 @@ function loadData(){
   if(data.activities)data.activities.forEach(a=>{if(a.cat==="amend")a.cat="bill"});
   /* migrate a7 → year:2 */
   if(data.activities){var _a7=data.activities.find(a=>a.id==='a7');if(_a7&&_a7.year===1)_a7.year=2;}
+  /* migrate query→correct category */
+  if(data.activities){var _catMap={a4:'etc',a9:'etc',a10:'meeting',a12:'forum',a23:'proposal'};data.activities.forEach(function(a){if(a.cat==='query'&&_catMap[a.id])a.cat=_catMap[a.id]});}
   /* merge new DEFAULT journal entries + sync titles */
   DEFAULT.journal.forEach(function(dj){
     if(!dj||!dj.id) return;
