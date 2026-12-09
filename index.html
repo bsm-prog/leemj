@@ -207,16 +207,30 @@ body.edit-mode .small-del{display:inline-block}
   <div class="tab active" onclick="showTab(0)">📊 대시보드</div>
   <div class="tab" onclick="showTab(1)">📰 보도자료</div>
   <div class="tab" onclick="showTab(2)">🏛️ 의정활동</div>
-  <div class="tab" onclick="showTab(3)">🔍 조사·분석</div>
-  <div class="tab" onclick="showTab(4)">📝 일정기록</div>
-  <div class="tab" onclick="showTab(5)">✅ 공약이행</div>
-  <div class="tab" onclick="showTab(6)">👤 프로필</div>
+  <div class="tab" onclick="showTab(3)">🔎 행정사무감사</div>
+  <div class="tab" onclick="showTab(4)">🔍 조사·분석</div>
+  <div class="tab" onclick="showTab(5)">📝 일정기록</div>
+  <div class="tab" onclick="showTab(6)">✅ 공약이행</div>
+  <div class="tab" onclick="showTab(7)">👤 프로필</div>
 </div>
 
 <div class="content">
   <div class="panel active" id="panel-0"></div>
   <div class="panel" id="panel-6"></div>
   <div class="panel" id="panel-1"></div>
+  <div class="panel" id="panel-gamsa">
+    <div style="max-width:900px;margin:0 auto;padding:20px">
+      <h2 style="margin-bottom:20px;color:var(--primary,#2c3e50)">🔎 행정사무감사</h2>
+      <div style="margin-bottom:24px">
+        <h3 style="color:var(--accent,#3498db);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--accent,#3498db)">2026년</h3>
+        <a href="https://bsm-prog.github.io/2026gamsa/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:var(--accent,#3498db);color:white;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;transition:opacity .2s" onmouseover="this.style.opacity=0.85" onmouseout="this.style.opacity=1">📋 2026년 행정사무감사 보기 ↗</a>
+      </div>
+      <div>
+        <h3 style="color:#95a5a6;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #eee">2027년</h3>
+        <p style="color:#95a5a6;font-style:italic">예정</p>
+      </div>
+    </div>
+  </div>
   <div class="panel" id="panel-2"></div>
   <div class="panel" id="panel-journal-l"></div>
   <div class="panel" id="panel-3"></div>
@@ -224,7 +238,7 @@ body.edit-mode .small-del{display:inline-block}
 </div>
 
 <script>
-const STORAGE='lee_v5';
+const STORAGE='lee_v6';
 const GIST_ID='e6235fb6dc87970ea962a36aae81e768';
 const JOURNAL_PANEL='panel-journal-l';
 const GIST_FILE='lee_data.json';
@@ -257,6 +271,7 @@ async function pullFromGist(){const token=getToken();if(!token){setSyncStatus('o
       data.pledges.forEach(pl=>{if(typeof pl.body==='string'){pl.tasks=pl.body.split('|').filter(Boolean).map(t=>({text:t,status:0}));delete pl.body};if(!pl.tasks)pl.tasks=[]});
       if(!data.research) data.research=[];
       data.research.forEach(r=>{if(!r.tasks)r.tasks=[];if(!r.links)r.links=[]});
+      var _vj={};DEFAULT.journal.forEach(function(d){if(d&&d.id)_vj[d.id]=1});data.journal=data.journal.filter(function(j){return j&&_vj[j.id]});
       localStorage.setItem(STORAGE,JSON.stringify(data));renderAll();setSyncStatus('synced','클라우드에서 불러옴')}
     else{setSyncStatus('synced','동기화됨');if(localTs>0&&remoteTs<localTs)debouncedPush()}
   }catch(e){setSyncStatus('error','연결 오류')}}
@@ -530,6 +545,8 @@ function loadData(){
     if(!ex){data.journal.push(JSON.parse(JSON.stringify(dj)))}
     else{if(dj.title&&ex.title!==dj.title){ex.title=dj.title}if(dj.text&&dj.text.length>200&&(!ex.text||dj.text.length>ex.text.length+100)){ex.text=dj.text}if(dj.html){ex.html=dj.html}}
   });
+  /* filter out entries deleted from DEFAULT (Gist/localStorage leftovers) */
+  var _vj={};DEFAULT.journal.forEach(function(d){if(d&&d.id)_vj[d.id]=1});data.journal=data.journal.filter(function(j){return j&&_vj[j.id]});
   /* merge new DEFAULT activities */
   DEFAULT.activities.forEach(function(da){
     if(da&&da.id&&!data.activities.find(function(a){return a&&a.id===da.id})){
@@ -591,7 +608,7 @@ function deleteItem(arr,idx){if(confirm('이 항목을 삭제하시겠습니까?
 
 /* ===== ADD ===== */
 function addActivity(year){data.activities.push({id:genId(),year,cat:'bill',title:'새 항목',date:'시기 입력',status:0,tasks:[],preps:[]});saveData();renderAll();showTab(2)}
-function addPledge(){data.pledges.push({id:genId(),title:'새 공약',status:0,link:'연계 사업 입력',tasks:[{text:'할 일 입력',status:0}]});saveData();renderAll();showTab(5)}
+function addPledge(){data.pledges.push({id:genId(),title:'새 공약',status:0,link:'연계 사업 입력',tasks:[{text:'할 일 입력',status:0}]});saveData();renderAll();showTab(6)}
 function cyclePledgeTask(pi,ti){data.pledges[pi].tasks[ti].status=(data.pledges[pi].tasks[ti].status+1)%3;saveData();renderAll()}
 function addPledgeTask(pi){data.pledges[pi].tasks.push({text:'새 할일',status:0});saveData();renderPledges()}
 function deletePledgeTask(pi,ti){if(confirm('이 할일을 삭제하시겠습니까?')){data.pledges[pi].tasks.splice(ti,1);saveData();renderPledges()}}
@@ -617,7 +634,7 @@ function addResearchLink(ri){
   saveData();renderResearch();
 }
 function deleteResearchLink(ri,li){if(confirm('이 링크를 삭제하시겠습니까?')){data.research[ri].links.splice(li,1);saveData();renderResearch()}}
-function addResearchItem(){data.research.push({id:genId(),title:'새 조사 안건',cat:'audit',status:0,tasks:[],links:[]});saveData();renderResearch();showTab(3)}
+function addResearchItem(){data.research.push({id:genId(),title:'새 조사 안건',cat:'audit',status:0,tasks:[],links:[]});saveData();renderResearch();showTab(4)}
 
 /* ===== RENDER HELPERS ===== */
 function bulletHTML(text){if(!text)return '';const items=text.split('|').filter(Boolean);return '<ul class="bl">'+items.map(i=>'<li>'+escHtml(i)+'</li>').join('')+'</ul>'}
